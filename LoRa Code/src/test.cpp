@@ -1,5 +1,8 @@
-#include "LoRaConfig.h"
 #include "pinDef.h"
+#include "LoRaConfig.h"
+#include "web.h"
+#include "Turbidity.h"
+#include "Temperature.h"
 
 void setup() {
     Serial.begin(115200);

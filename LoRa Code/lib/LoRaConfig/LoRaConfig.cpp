@@ -164,10 +164,25 @@ void LoRa::sendBroadcastMessage(const String message) {
         ResponseStatus rs = _loraModule.sendBroadcastFixedMessage(_channel, message);
     }
 }
-void LoRa::sendMessage( uint8_t ADDH, uint8_t ADDL, const String message) {
+
+void LoRa::sendBroadcastMessage(const Message &message) {
     
     if (_isNormalMode == true) {
-        ResponseStatus rs = _loraModule.sendFixedMessage(ADDH, ADDL, _channel, message);
+        ResponseStatus rs = _loraModule.sendBroadcastFixedMessage(_channel, (uint8_t*)&message, sizeof(Message));
+    }
+}
+
+void LoRa::sendBroadcastMessage() {
+    
+    if (_isNormalMode == true) {
+        ResponseStatus rs = _loraModule.sendBroadcastFixedMessage(_channel, "emptyMsg");
+    }
+}
+
+void LoRa::sendMessage( uint8_t ADDH, uint8_t ADDL, String msg) {
+    
+    if (_isNormalMode == true) {
+        ResponseStatus rs = _loraModule.sendFixedMessage(ADDH, ADDL, _channel, msg);
     }
 }
 
@@ -186,18 +201,43 @@ void LoRa::receiveMessage() {
 
     if (_isNormalMode == true) {
         // receiveMessage returns a ResponseContainer (not ResponseStatus)
-        ResponseContainer rc = _loraModule.receiveMessage();
+        ResponseStructContainer rsc = _loraModule.receiveMessage(sizeof(Message));
+        
+        // Debug print received data
+        Serial.println("Received raw bytes:");
+        uint8_t* rawData = (uint8_t*)rsc.data;
+        
+        _lastMessage = *(Message*) rsc.data;
 
-        // check the status code (1 = success) and that data is non-null
-        if (rc.status.code == 1 && rc.data != nullptr) {
-            // rc.data is a C string for simple messages;
-            _lastMessage = rc.data;
-        }
 
+        // check which kind of struct it is
+        // TEMP, HUM, Etc
+
+        // TODO
+
+
+
+        free(rsc.data);
     }
 
 }
 
 void LoRa::printLastMessage() {
-    Serial.println("Last Message Received: " + _lastMessage);
+
+    Serial.print("Message Type: ");
+    Serial.println(_lastMessage.type);
+
+    Serial.print("Temperature: ");
+    Serial.println(_lastMessage.temperature);
+
 }
+
+
+float LoRa::returnLastMessage() {
+
+    float temperature = _lastMessage.temperature;
+    return temperature;
+}
+
+
+

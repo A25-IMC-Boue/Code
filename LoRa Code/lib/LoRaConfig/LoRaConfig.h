@@ -4,6 +4,7 @@
 //Dependencies
 #include <Arduino.h>
 #include "LoRa_E32.h"
+#include "MessageStruct.h"
 
 
 // LoRa handler class
@@ -41,13 +42,21 @@ class LoRa {
 
         // Send string message
         void sendBroadcastMessage(const String message);
-        void sendMessage( uint8_t ADDH=0x01, uint8_t ADDL=0x02, const String message = "");
+
+        void sendBroadcastMessage(const Message &message);
+
+        void sendBroadcastMessage();
+
+        //void sendStringMessage( uint8_t ADDH=0x01, uint8_t ADDL=0x02, String msg = "");
+        void sendMessage( uint8_t ADDH=0x01, uint8_t ADDL=0x02, String msg = "");
 
         bool checkForMessage();
 
         void receiveMessage();
 
         void printLastMessage();
+
+        float returnLastMessage();
 
     private:
         // Pins
@@ -71,7 +80,8 @@ class LoRa {
         uint8_t _channel = 0x30;
 
         // Last message received
-        String _lastMessage = "";
+        Message _lastMessage;
+
 
 
 };
