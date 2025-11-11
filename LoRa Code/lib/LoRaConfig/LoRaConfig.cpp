@@ -234,12 +234,13 @@ bool LoRa::checkForStructMessage() {
 
 void LoRa::printLastStructMessage() {
 
+    Serial.println("Printing struct info...");
     Serial.print("Air temperature: ");
     Serial.println(_lastStructMessage.AirTemperature);
-
     // Print out elements of the struct
     Serial.print("Water temperature: ");
     Serial.println(_lastStructMessage.WaterTemperature);
+    Serial.println("-----------------------");
 
 }
 
