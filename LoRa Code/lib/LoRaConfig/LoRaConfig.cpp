@@ -202,18 +202,24 @@ void LoRa::sendBroadcastMessage(const Message &message) {
     }
 }
 void LoRa::receiveStructMessage() {
-     if (_isNormalMode == true) {
-        // Receive struct size + 3 address bytes
-        ResponseStructContainer rsc = _loraModule.receiveMessage(sizeof(Message) + 3);
-        
-        // Skip first 3 bytes (ADDH, ADDL, CHAN)
-        uint8_t* rawData = (uint8_t*)rsc.data;
-        
-        // Copy the actual struct data (after the 3 address bytes)
-        _lastStructMessage = *(Message*)(rawData + 3);
-        
-        rsc.close();
-    }
+    const uint8_t total = 3 + sizeof(Message);
+    ResponseStructContainer rsc = _loraModule.receiveMessage(total);
+    if (!rsc.data) return;
+
+    uint8_t* p = (uint8_t*)rsc.data;
+
+    // Print header bytes (ADDH, ADDL, CHAN)
+    Serial.print(F("ADDH=")); Serial.println(p[0], HEX);
+    Serial.print(F("ADDL=")); Serial.println(p[1], HEX);
+    Serial.print(F("CHAN=")); Serial.println(p[2], HEX);
+
+    // Safest: memcpy the struct portion
+    Message msg;
+    memcpy(&msg, p + 3, sizeof(Message));
+    _lastStructMessage = msg;
+    // …use msg…
+
+    rsc.close();
 }
 
 bool LoRa::checkForStructMessage() {
