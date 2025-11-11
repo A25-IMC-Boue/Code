@@ -29,34 +29,30 @@ class LoRa {
 
         // Initializes Lora module and Starts UART Serial1
         void begin();
-
         // Set configuration mode (M0 and M1 both HIGH or both LOW)
         void setConfigMode(); // M0 = HIGH, M1 = HIGH
         void setNormalMode(); // M0 = LOW, M1 = LOW
-
         // Print out current configuration to Serial
         void printConfiguration();
-
         // Configure LoRa module parameters
         bool config(uint8_t high = 0x01, uint8_t low = 0x02, uint8_t channel = 0x30);
 
-        // Send string message
+        // String methods 
         void sendBroadcastMessage(const String message);
+        void sendMessage( uint8_t ADDH=0x01, uint8_t ADDL=0x02, String msg = "");
+        String receiveStringMessage();
 
+        // Message struct methods
         void sendBroadcastMessage(const Message &message);
-
-        void sendBroadcastMessage();
+        void receiveStructMessage();
 
         //void sendStringMessage( uint8_t ADDH=0x01, uint8_t ADDL=0x02, String msg = "");
-        void sendMessage( uint8_t ADDH=0x01, uint8_t ADDL=0x02, String msg = "");
+        
+        bool checkForStructMessage();
+        void printLastStructMessage();
 
-        bool checkForMessage();
-
-        void receiveMessage();
-
-        void printLastMessage();
-
-        float returnLastMessage();
+        // for debug?
+        Message getLastStructMessage();
 
     private:
         // Pins
@@ -80,16 +76,12 @@ class LoRa {
         uint8_t _channel = 0x30;
 
         // Last message received
-        Message _lastMessage;
+        Message _lastStructMessage;
+        String _lastStringMessage;
 
 
 
 };
-
-
-////////////////////////////////////////////////////////
-///// Functions
-////////////////////////////////////////////////////////
 
 // Tiny function to test inclusion of this file
 void testfunc();

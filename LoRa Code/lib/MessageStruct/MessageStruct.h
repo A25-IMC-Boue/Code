@@ -1,4 +1,5 @@
 #ifndef MESSAGE_STRUCT_H
+#define MESSAGE_STRUCT_H
 
 #include <Arduino.h>
 
@@ -9,4 +10,5 @@ struct Message {
     float temperature;
 };
 
+// TODO : Add bunch of diffrent message types then add a messsage type element before data is sent so receiver unpacks in function of type
 #endif

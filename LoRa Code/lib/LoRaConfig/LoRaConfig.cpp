@@ -35,15 +35,12 @@ void LoRa::begin() {
     }
     Serial1.begin(9600, SERIAL_8N1, _loraRxPin, _loraTxPin);
 
-
     // Start LoRa module
     _loraModule.begin();
 
     delay(100); // Allow time for module to initialize
 
 }
-
-
 void LoRa::setConfigMode() {
     if (!_externalModePins) {
         digitalWrite(_m0Pin, HIGH);
@@ -55,7 +52,6 @@ void LoRa::setConfigMode() {
     
 
 }
-
 void LoRa::setNormalMode() {
     if (!_externalModePins) {
         digitalWrite(_m0Pin, LOW);
@@ -158,12 +154,46 @@ bool LoRa::config(uint8_t high, uint8_t low, uint8_t channel) {
     return success;
 }
 
+// String message methods
 void LoRa::sendBroadcastMessage(const String message) {
     
     if (_isNormalMode == true) {
         ResponseStatus rs = _loraModule.sendBroadcastFixedMessage(_channel, message);
     }
 }
+void LoRa::sendMessage( uint8_t ADDH, uint8_t ADDL, String msg) {
+    
+    if (_isNormalMode == true) {
+        ResponseStatus rs = _loraModule.sendFixedMessage(ADDH, ADDL, _channel, msg);
+    }
+}
+String LoRa::receiveStringMessage() {
+    String cleanMsg = "";
+    
+    if (_isNormalMode == true) {
+        ResponseContainer rc = _loraModule.receiveMessage();
+        
+        if (rc.status.code == 1) {
+            String rawMsg = rc.data;
+            
+            // Remove first 3 bytes (ADDH, ADDL, CHAN) in fixed transmission
+            if (rawMsg.length() > 3) {
+                cleanMsg = rawMsg.substring(3);
+            } else {
+                cleanMsg = rawMsg;  // Not sure if usefull 
+            }
+            
+            _lastStringMessage = cleanMsg; 
+        }
+        
+        // rc.close(); juste pour structcontainer ig
+    }
+    
+    return cleanMsg;
+}
+
+
+// Struct message methods
 
 void LoRa::sendBroadcastMessage(const Message &message) {
     
@@ -171,73 +201,43 @@ void LoRa::sendBroadcastMessage(const Message &message) {
         ResponseStatus rs = _loraModule.sendBroadcastFixedMessage(_channel, (uint8_t*)&message, sizeof(Message));
     }
 }
-
-void LoRa::sendBroadcastMessage() {
-    
-    if (_isNormalMode == true) {
-        ResponseStatus rs = _loraModule.sendBroadcastFixedMessage(_channel, "emptyMsg");
+void LoRa::receiveStructMessage() {
+     if (_isNormalMode == true) {
+        // Receive struct size + 3 address bytes
+        ResponseStructContainer rsc = _loraModule.receiveMessage(sizeof(Message) + 3);
+        
+        // Skip first 3 bytes (ADDH, ADDL, CHAN)
+        uint8_t* rawData = (uint8_t*)rsc.data;
+        
+        // Copy the actual struct data (after the 3 address bytes)
+        _lastStructMessage = *(Message*)(rawData + 3);
+        
+        rsc.close();
     }
 }
 
-void LoRa::sendMessage( uint8_t ADDH, uint8_t ADDL, String msg) {
-    
-    if (_isNormalMode == true) {
-        ResponseStatus rs = _loraModule.sendFixedMessage(ADDH, ADDL, _channel, msg);
-    }
-}
-
-bool LoRa::checkForMessage() {
+bool LoRa::checkForStructMessage() {
     if (_isNormalMode == true) {
         if (_loraModule.available() > 0) {
-            receiveMessage();
+            receiveStructMessage();
             return true;
         }
     }
     return false;
 }
 
-
-void LoRa::receiveMessage() {
-
-    if (_isNormalMode == true) {
-        // receiveMessage returns a ResponseContainer (not ResponseStatus)
-        ResponseStructContainer rsc = _loraModule.receiveMessage(sizeof(Message));
-        
-        // Debug print received data
-        Serial.println("Received raw bytes:");
-        uint8_t* rawData = (uint8_t*)rsc.data;
-        
-        _lastMessage = *(Message*) rsc.data;
-
-
-        // check which kind of struct it is
-        // TEMP, HUM, Etc
-
-        // TODO
-
-
-
-        free(rsc.data);
-    }
-
-}
-
-void LoRa::printLastMessage() {
+void LoRa::printLastStructMessage() {
 
     Serial.print("Message Type: ");
-    Serial.println(_lastMessage.type);
+    Serial.println(_lastStructMessage.type);
 
+    // Print out elements of the struct
     Serial.print("Temperature: ");
-    Serial.println(_lastMessage.temperature);
+    Serial.println(_lastStructMessage.temperature);
 
 }
 
 
-float LoRa::returnLastMessage() {
-
-    float temperature = _lastMessage.temperature;
-    return temperature;
-}
 
 
 

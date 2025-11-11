@@ -16,9 +16,6 @@ DS18B20 tempSensorEau(dsEau);
 Message tempAir;
 Message tempWater;
 
-// TODO
-float turbidityValue = 0;
-
 
 void setup() {
     Serial.begin(115200);
@@ -46,7 +43,6 @@ void loop() {
     // Get sensor data
     float tempAirSensorData = tempSensorAir.readTemp();
     float tempWaterSensorData = tempSensorEau.readTemp();
-    turbidityValue = turbidity.getTurbidity();
 
     // Debug print before sending
     Serial.print("Sending Air Temp: ");

@@ -57,7 +57,7 @@ void setup() {
 }
 
 void loop() {
-    if (LoRaModule.checkForMessage()) {
+    if (LoRaModule.checkForStructMessage()) {
         // Message received - flash white
         pixels.setPixelColor(0, pixels.Color(255, 255, 255)); //White = message received
         pixels.setBrightness(100); // bright!
@@ -65,10 +65,9 @@ void loop() {
         delay(100);
 
         // Receive message
-        Message receivedMsg = LoRaModule.getLastMessage();
-        
-        LoRaModule.printLastMessage();
-        waterTemperature = LoRaModule.returnLastMessage();
+        Serial.println("Message received:");
+        LoRaModule.printLastStructMessage();
+        //LoRaModule.returnLastStructMessage();
 
         webHandleClient(); // Update values on webpage
 
