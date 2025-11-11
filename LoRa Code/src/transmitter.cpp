@@ -13,8 +13,7 @@ OneWire dsEau(DS18S20_PIN_EAU);
 DS18B20 tempSensorAir(dsAir);
 DS18B20 tempSensorEau(dsEau);
 
-Message tempAir;
-Message tempWater;
+Message Sensors;
 
 
 void setup() {
@@ -51,13 +50,14 @@ void loop() {
     Serial.println(tempWaterSensorData);
     Serial.println();
     // Copy float values into byte arrays
-    tempAir.temperature = tempAirSensorData;
+    Sensors.AirTemperature = tempAirSensorData;
+    Sensors.WaterTemperature = tempWaterSensorData;
 
     Serial.print("air temp in struct: ");
-    Serial.println(tempAir.temperature);
+    Serial.println(Sensors.AirTemperature);
 
     // Send message struct
-    LoRaModule.sendBroadcastMessage(tempAir);
+    LoRaModule.sendBroadcastMessage(Sensors);
     //LoRaModule.sendBroadcastMessage("Hello from transmitter");
     delay(2000);
 

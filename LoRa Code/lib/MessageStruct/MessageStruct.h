@@ -5,9 +5,8 @@
 
 // Message struct
 struct Message {
-    char type[5] = "TEMP";
-    char message[8] = "River";
-    float temperature;
+    float AirTemperature;
+    float WaterTemperature;
 };
 
 // TODO : Add bunch of diffrent message types then add a messsage type element before data is sent so receiver unpacks in function of type
