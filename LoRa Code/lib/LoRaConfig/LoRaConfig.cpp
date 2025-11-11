@@ -207,11 +207,11 @@ void LoRa::receiveStructMessage() {
         ResponseStructContainer rsc = _loraModule.receiveMessage(sizeof(Message) + 3);
         
         // Skip first 3 bytes (ADDH, ADDL, CHAN)
-        uint8_t* rawData = (uint8_t*)rsc.data;
+        uint8_t* dataPtr = (uint8_t*)rsc.data;
         
         // Copy the actual struct data (after the 3 address bytes)
-        _lastStructMessage = *(Message*)(rawData + 3);
-        
+        memcpy(&_lastStructMessage, dataPtr+3, sizeof(Message));
+
         rsc.close();
     }
 }
@@ -228,12 +228,13 @@ bool LoRa::checkForStructMessage() {
 
 void LoRa::printLastStructMessage() {
 
+    Serial.println("Printing struct info...");
     Serial.print("Air temperature: ");
     Serial.println(_lastStructMessage.AirTemperature);
-
     // Print out elements of the struct
     Serial.print("Water temperature: ");
     Serial.println(_lastStructMessage.WaterTemperature);
+    Serial.println("-----------------------");
 
 }
 
